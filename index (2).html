@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2nd Mt. Zion Music Ministry</title>
+<meta name="claude:search" content="A mobile-first choir app prototype for a church music ministry, with a home dashboard, music library, rehearsal and service schedule, and choir community tabs. Members check this Sunday's call time and dress code, RSVP, practice part tracks while reading the score, annotate music, watch linked YouTube videos beside the song words, and read the prayer wall and section chats. Leaders switch to an admin view to post announcements, add songs and events, and see attendance by voice part. Similar to a church management or choir planning app.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120c1c);--sf:light-dark(#f4effa,#1e1530);--ink:light-dark(#1a1029,#f2ecf9);--mut:light-dark(#615a70,#b5aac6);--line:light-dark(#e3d8f1,#362a4c);--wine:light-dark(#4f1f86,#c9a6f5);--band:#3f1670;--gold:light-dark(#a0700f,#e8bd4f);--ok:light-dark(#1d6b45,#6fd19c);--no:light-dark(#a3271f,#ff8a7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;border-bottom:5px solid #e8bd4f}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:14px;flex-wrap:wrap}
+.top h1{font-size:clamp(22px,4.6vw,32px);flex:1}
+.top h1 small{display:block;font:600 14px "Source Sans 3",sans-serif;color:#e8bd4f;margin-top:4px}
+.role{display:flex;align-items:center;gap:8px;font-size:14px;color:#ece0ff}
+.role select{background:#5a2896;color:#fff;border:1px solid #8a64c2;border-radius:10px;padding:8px 10px;font-size:16px;min-height:44px}
+</style>
+<header class="top"><div class="wrap">
+<h1>2nd Mt. Zion<small>Music Ministry</small></h1>
+<label class="role">View as<select id="role"><option value="member">Member</option><option value="leader">Section leader</option><option value="director">Director</option></select></label>
+</div></header>
+
+<style>
+main{padding:22px 0 calc(110px + env(safe-area-inset-bottom))}
+body.hasp main{padding-bottom:calc(270px + env(safe-area-inset-bottom))}
+.lbl{font-size:14px;font-weight:700;color:var(--wine)}
+.mut{color:var(--mut)}
+.sm{font-size:14px}
+.card{background:var(--sf);border-radius:18px;padding:18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.btn{border:0;border-radius:12px;padding:11px 18px;min-height:48px;font-weight:700;background:var(--wine);color:var(--bg)}
+.btn.alt{background:transparent;color:var(--wine);border:2px solid var(--wine)}
+.btn.sm{min-height:44px;padding:8px 14px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sec{margin-top:30px}
+.sec>h2{font-size:26px;margin-bottom:12px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.head h2{font-size:26px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--ink)}
+.tag.g{background:var(--gold);color:var(--bg)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;min-height:44px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--bg)}
+input[type=search],input[type=text],input[type=date],input[type=time],select.f,textarea{width:100%;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--bg);min-height:48px}
+textarea{min-height:90px;resize:vertical}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+
+<style>
+.hero{background:var(--band);color:#fff;border-bottom:6px solid #e8bd4f;border-radius:22px;padding:22px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.hero .lbl{color:#e8bd4f}
+.hero h2{font-size:clamp(30px,6vw,46px);margin:6px 0 4px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.facts div{background:#ffffff1f;border-radius:14px;padding:10px 12px}
+.facts b{display:block;font-size:20px;line-height:1.2}
+.facts span{font-size:14px;opacity:.9}
+.sing{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.sing button{width:100%;text-align:left;border:0;border-radius:14px;padding:11px 14px;background:#ffffff1f;color:inherit;min-height:52px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sing small{opacity:.85;font-size:14px}
+.rsvp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.rsvp button{min-height:56px;border-radius:14px;border:2px solid currentColor;background:transparent;color:inherit;font-weight:700;font-size:17px}
+.hero .rsvp button[aria-pressed=true]{background:#e8bd4f;color:#1f0c38;border-color:#e8bd4f}
+.rsvp.in button[aria-pressed=true]{background:var(--wine);color:var(--bg);border-color:var(--wine)}
+.rsvp.in button{color:var(--wine)}
+.dl{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.dl .bar{flex:1 1 200px;height:12px;background:var(--line);border-radius:9px;overflow:hidden}
+.dl .bar i{display:block;height:100%;background:var(--gold);width:0}
+.news{display:grid;gap:12px}
+.news article{background:var(--sf);border-radius:16px;padding:16px 18px;border-inline-start:6px solid var(--line)}
+.news article.pin{border-color:var(--gold)}
+.news article.urg{border-color:var(--no)}
+.news h3{font-size:20px;margin:4px 0 6px}
+.news p{margin:0}
+.ev{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--sf);border:0;border-radius:16px;padding:12px 14px;min-height:64px}
+.ev .d{flex:none;width:58px;text-align:center;border-radius:12px;background:var(--bg);padding:6px 0;line-height:1.1}
+.ev .d b{display:block;font:700 24px "Playfair Display",serif;color:var(--wine)}
+.ev .d span{font-size:13px;font-weight:700;color:var(--mut)}
+.ev .t{flex:1}
+.ev .t b{display:block;font-size:18px}
+.list{display:grid;gap:10px}
+</style>
+
+<main class="wrap" id="main"></main>
+
+<style>
+.songs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));margin-top:14px}
+.song{text-align:left;background:var(--sf);border:0;border-radius:16px;padding:14px 16px;min-height:96px;display:grid;gap:6px;align-content:start}
+.song b{font:700 20px/1.15 "Playfair Display",serif}
+.back{border:0;background:none;color:var(--wine);font-weight:700;min-height:44px;padding:0}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin:16px 0;overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 14px;min-height:48px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;flex:none}
+.tabs button[aria-selected=true]{color:var(--wine);border-color:var(--wine)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools button{border:2px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;min-width:44px;padding:6px 11px;font-weight:700}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sheet{position:relative;background:#fffdf8;border-radius:14px;border:1px solid var(--line);overflow:hidden;color:#1a1a1a}
+.sheet svg{display:block;width:100%;height:auto}
+.sheet canvas.pg{display:block;width:100%;height:auto;border-bottom:1px solid #ddd}
+#ink{position:absolute;inset:0;pointer-events:none;touch-action:auto}
+#ink.on{pointer-events:auto;touch-action:none}
+.st{stroke:#444;stroke-width:1}.bl{stroke:#333;stroke-width:1.4}.nh{fill:#111}.ho{fill:#fffdf8;stroke:#111;stroke-width:1.8}.sm2{stroke:#111;stroke-width:1.3}
+.bar{fill:transparent}.bar.now{fill:#f3d98b88}
+.bn{font:12px sans-serif;fill:#777}.vl{font:600 13px sans-serif;fill:#555}
+.words{width:100%;border-collapse:collapse}
+.words td,.words th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.words th{font-size:14px;color:var(--mut)}
+.words td:first-child{font-weight:700}
+.words .pr{color:var(--wine);font-weight:600}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;margin:0}
+dl.kv dt{color:var(--mut);font-weight:600}dl.kv dd{margin:0}
+.admin{border:2px dashed var(--gold);border-radius:16px;padding:14px 16px;margin-top:16px}
+.admin .lbl{color:var(--gold)}
+.sing2{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.sing2{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.sing2 .vid{position:sticky;top:12px}}
+@media(max-width:859px){.sing2 .vid{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:8px}}
+.frame{position:relative;aspect-ratio:16/9;background:#120c1c;border-radius:14px;overflow:hidden;border-bottom:4px solid var(--gold)}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.frame .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e3d3ff;padding:16px}
+.yt{display:inline-flex;align-items:center;gap:6px;color:var(--wine);font-weight:700}
+.lyr{font-size:var(--fz,20px);line-height:1.5}
+.lyr p{margin:0 0 .7em}
+.lyr .pr{display:block;color:var(--wine);font-weight:600;font-size:.82em}
+.lyr .mn{display:block;color:var(--mut);font-size:.78em}
+.vlist{display:grid;gap:8px;margin-top:10px}
+.vlist .r{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+</style>
+
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .wd{font-size:13px;font-weight:700;color:var(--mut);padding:4px 0}
+.cal button{border:0;background:var(--sf);border-radius:10px;min-height:52px;padding:4px 0;font-weight:600;display:grid;place-items:center;gap:2px}
+.cal button.out{opacity:.35}
+.cal button.today{outline:2px solid var(--gold)}
+.cal button[aria-pressed=true]{background:var(--wine);color:var(--bg)}
+.cal i{display:flex;gap:3px;height:7px}
+.cal i span{width:7px;height:7px;border-radius:50%;background:var(--wine)}
+.cal button[aria-pressed=true] i span{background:var(--bg)}
+.cal i span.special{background:var(--gold)}
+.cal i span.rehearsal{background:var(--mut)}
+.order{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.order li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 12px;border-radius:12px;background:var(--sf)}
+.order li.c{background:var(--wine);color:var(--bg)}
+.order li small{grid-column:1/-1;opacity:.85;font-size:14px}
+.order li.c button{background:none;border:0;color:inherit;text-decoration:underline;font-weight:700;padding:0;text-align:left}
+.att{display:grid;gap:10px}
+.att .r{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center}
+.att .b{height:22px;background:var(--line);border-radius:7px;overflow:hidden;display:flex}
+.att .b i{background:var(--ok)}.att .b em{background:var(--no)}
+</style>
+
+<style>
+.sect{margin-top:18px}
+.sect h3{font-size:22px;margin-bottom:8px;display:flex;gap:10px;align-items:baseline}
+.mem{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mem b{font-size:18px}
+.mem a{color:var(--wine);font-weight:700}
+.prayer{background:var(--sf);border-radius:16px;padding:14px 16px}
+.prayer p{margin:6px 0 10px}
+.chat{display:grid;gap:8px;max-height:52vh;overflow:auto;padding:4px}
+.msg{max-width:85%;background:var(--sf);border-radius:16px;padding:9px 13px}
+.msg.me{justify-self:end;background:var(--wine);color:var(--bg)}
+.msg small{display:block;font-size:13px;opacity:.8;font-weight:700}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.chk input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--wine)}
+.res{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.res ul{margin:6px 0 0;padding-inline-start:20px}
+</style>
+
+<style>
+#player{position:fixed;left:0;right:0;bottom:calc(68px + env(safe-area-inset-bottom));background:var(--band);color:#fff;padding:6px 0 10px;box-shadow:0 -6px 20px #0003;z-index:20}
+#player .wrap{display:grid;gap:8px}
+.pl1{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.pl1 b{font-size:17px}.pl1 small{display:block;color:#e3d3ff;font-size:13px}
+#pl-parts{flex-wrap:nowrap;overflow-x:auto}
+#player .chip{flex:none;background:transparent;color:#fff;border-color:#8a64c2;min-height:40px;padding:6px 12px}
+#player .chip[aria-pressed=true]{background:#fff;color:var(--band);border-color:#fff}
+#pl-r{width:100%;accent-color:#e5b85a;height:28px}
+.pl2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pl2 button,.pl2 select{background:#5a2896;color:#fff;border:0;border-radius:10px;min-height:44px;min-width:44px;padding:6px 12px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.pl2 button[aria-pressed=true]{background:#e5b85a;color:#1f0c38}
+.pl2 #pl-pp{background:#fff;color:var(--band);min-width:96px;justify-content:center}
+.pl2 .tm{font-variant-numeric:tabular-nums;font-size:15px;margin-inline-start:auto}
+.ix{border:0;background:none;color:#fff;font-size:26px;min-width:44px;min-height:44px}
+</style>
+<div id="player" hidden><div class="wrap">
+<div class="pl1"><div><b id="pl-t"></b><small>Practice track · sample audio</small></div><button class="ix" data-act="plclose" aria-label="Close player">×</button></div>
+<div class="chips" id="pl-parts"></div>
+<input type="range" id="pl-r" min="0" max="1000" value="0" aria-label="Position">
+<div class="pl2">
+<button data-act="rw" aria-label="Back 10 seconds"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>10s</button>
+<button id="pl-pp" data-act="pp">Play</button>
+<button data-act="loop" id="pl-loop" aria-pressed="false">Loop</button>
+<select id="pl-rate" aria-label="Speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select>
+<span class="tm" id="pl-c">0:00 / 0:00</span>
+</div></div></div>
+
+<style>
+nav.tab{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:21}
+nav.tab .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding:0 6px}
+nav.tab a{display:grid;place-items:center;gap:2px;min-height:68px;text-decoration:none;color:var(--mut);font-weight:700;font-size:14px}
+nav.tab a[aria-current=page]{color:var(--wine)}
+nav.tab svg{width:26px;height:26px}
+</style>
+<nav class="tab" aria-label="Sections"><div class="wrap">
+<a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</a>
+<a href="#music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Music</a>
+<a href="#schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Schedule</a>
+<a href="#choir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6M15 14.5c3 0 5.6 1.6 6.4 5"/></svg>Choir</a>
+</div></nav>
+
+<style>
+#modal{position:fixed;inset:0;background:#0008;display:grid;place-items:end center;z-index:40;padding:0}
+#modal[hidden]{display:none}
+#modal .box{background:var(--bg);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
+@media(min-width:760px){#modal{place-items:center}#modal .box{border-radius:22px}}
+#modal h2{font-size:28px;margin-bottom:6px}
+.mh{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.mh button{border:0;background:var(--sf);border-radius:50%;width:44px;height:44px;font-size:24px;flex:none}
+form.f{display:grid;gap:12px;margin-top:12px}
+form.f label{display:grid;gap:4px;font-weight:600;font-size:15px}
+form.f label.cb{display:flex;gap:10px;align-items:center}
+form.f label.cb input{width:22px;height:22px;accent-color:var(--wine)}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:50;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+pre.ics{background:var(--sf);border-radius:12px;padding:12px;font-size:13px;max-height:220px;overflow:auto;white-space:pre}
+</style>
+<div id="modal" hidden><div class="box" id="mbox" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dOf=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const t12=t=>{if(!t)return'';let[h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+pad(m)+' '+ap};
+const fD=(s,o={weekday:'short',month:'short',day:'numeric'})=>dOf(s).toLocaleDateString('en-US',o);
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const SECS={S:'Soprano',A:'Alto',T:'Tenor',B:'Bass'};
+
+/* ---------- sample data ---------- */
+const MEMBERS=[
+['s1','Gloria Hayes','S',1],['s2','Denise Walker','S'],['s3','Tamika Rollins','S'],['s4','Brenda Jackson','S'],['s5','Shirley Pace','S'],
+['a1','Yolanda Brooks','A',1],['a2','Carolyn Mitchell','A'],['a3','Angela Simmons','A'],['a4','Patricia Ware','A'],['a5','Keisha Daniels','A'],
+['t1','Reginald Thomas','T',1],['me','Marcus Bell','T'],['t3','Andre Wilkins','T'],['t4','Calvin Price','T'],
+['b1','Harold Grant','B',1],['b2','Darnell Hughes','B'],['b3','Willie Mack','B'],['b4','Terrence Lowe','B']
+].map(([id,name,sec,lead],i)=>({id,name,sec,lead:!!lead,phone:'229-555-01'+pad(10+i)}));
+const STAFF=[{name:'Min. Jerome Carter',role:'Minister of Music',phone:'229-555-0100'},{name:'Sis. Lorraine Odom',role:'Accompanist',phone:'229-555-0101'}];
+
+const SONGS=[
+{id:'veni',t:'O Come, O Come, Emmanuel',by:'Plainsong, arr. for SATB',season:'Advent',voicing:'SATB, a cappella v.1',lang:'Latin & English',lic:'Public domain text & tune',tempo:72,len:'3:40',dn:'Breathe after "Emmanuel", never before it. Verse 1 in Latin while processing.',text:[['Veni, veni, Emmanuel','VEH-nee, VEH-nee, eh-MAH-noo-ehl','Come, come, Emmanuel'],['captivum solve Israel','kahp-TEE-voom SOHL-veh EES-rah-ehl','set captive Israel free'],['Gaude! Gaude!','GOW-deh! GOW-deh!','Rejoice! Rejoice!']]},
+{id:'gotell',t:'Go Tell It on the Mountain',by:'Spiritual, arr. for SATB',season:'Christmas',voicing:'SATB with piano',lang:'English',lic:'OneLicense #A-000000 (sample)',tempo:104,len:'3:05',dn:'Altos lead the call; everyone else answers. Clap on 2 and 4 from verse 2.',text:[['Go, tell it on the mountain,'],['Over the hills and everywhere;'],['Go, tell it on the mountain'],['That Jesus Christ is born.']]},
+{id:'silent',t:'Stille Nacht (Silent Night)',by:'Franz X. Gruber',season:'Christmas',voicing:'SATB, guitar',lang:'German & English',lic:'Public domain',tempo:66,len:'4:10',dn:'Verse 1 in German, candles lit on verse 3. Keep it soft.',text:[['Stille Nacht, heilige Nacht','SHTIL-leh nahkht, HY-lih-geh nahkht','Silent night, holy night'],['Alles schläft, einsam wacht','AH-less shlayft, INE-zahm vahkht','All sleep; alone keeps watch'],['Nur das traute, hochheilige Paar','noor dahs TROW-teh, hohkh-HY-lih-geh pahr','only the dear, most holy pair']]},
+{id:'hall',t:'Hallelujah Chorus',by:'G. F. Handel, Messiah',season:'Christmas',voicing:'SATB with organ',lang:'English',lic:'Public domain',tempo:76,len:'3:55',dn:'Tenors, measures 9–12. Congregation stands, so watch me for the cutoff.',text:[['Hallelujah: for the Lord God omnipotent reigneth.'],['The kingdom of this world is become the kingdom of our Lord, and of his Christ;'],['and he shall reign for ever and ever.'],['King of kings, and Lord of lords.']]},
+{id:'amazing',t:'Amazing Grace',by:'John Newton, tune NEW BRITAIN',season:'General',voicing:'SATB hymn',lang:'English',lic:'Public domain',tempo:80,len:'3:20',dn:'Lined-out style on verse 1, soloist then choir.',text:[['Amazing grace! How sweet the sound'],['That saved a wretch like me!'],['I once was lost, but now am found;'],['Was blind, but now I see.']]},
+{id:'precious',t:'Precious Lord, Take My Hand',by:'Thomas A. Dorsey',season:'General',voicing:'SATB with piano',lang:'English',lic:'CCLI # (enter before streaming)',tempo:60,len:'4:30',dn:'Offertory. Basses carry the bottom; do not rush the turnarounds.',text:null},
+{id:'total',t:'Total Praise',by:'Richard Smallwood',season:'General',voicing:'SATB with piano',lang:'English',lic:'CCLI # (enter before streaming)',tempo:70,len:'4:45',dn:'Amens build in layers. Sopranos hold the top until my cutoff.',text:null},
+{id:'lift',t:'Lift Every Voice and Sing',by:'J. Rosamond Johnson & James Weldon Johnson',season:'General',voicing:'SATB with piano',lang:'English',lic:'Public domain',tempo:84,len:'3:50',dn:'Black History Month opener. All three verses, full voice.',text:[['Lift every voice and sing,'],['Till earth and heaven ring,'],['Ring with the harmonies of Liberty;']]},
+{id:'ave',t:'Ave Verum Corpus',by:'W. A. Mozart, K. 618',season:'Lent',voicing:'SATB with organ',lang:'Latin',lic:'Public domain',tempo:56,len:'3:15',dn:'Pure vowels. Church Latin: "g" before "i" is soft.',text:[['Ave verum corpus','AH-veh VEH-room KOR-poos','Hail, true body'],['natum de Maria Virgine','NAH-toom deh mah-REE-ah veer-JEE-neh','born of the Virgin Mary']]},
+{id:'ride',t:'Ride On, King Jesus',by:'Spiritual, arr. for SATB',season:'Easter',voicing:'SATB a cappella',lang:'English',lic:'OneLicense #A-000000 (sample)',tempo:112,len:'2:40',dn:'Palm Sunday processional. Crisp consonants on "ride".',text:[['Ride on, King Jesus,'],['No man can a-hinder thee.']]}
+];
+
+const svc=(intro,anth,off,ben)=>[
+{n:'Prelude',w:'Organ'},{n:'Call to worship',w:'Pastor'},
+{n:'Introit',w:'Choir',s:intro,x:'Process from the narthex; robes zipped, folders closed',c:1},
+{n:'Hymn of praise',w:'Congregation'},{n:'Scripture & prayer',w:'Deacon'},
+{n:'Anthem',w:'Choir',s:anth,x:'Stand on the last chord of the prayer response',c:1},
+{n:'Sermon',w:'Pastor'},
+{n:'Offertory',w:'Choir',s:off,x:'Seated start, stand at the director\'s cue',c:1},
+{n:'Invitation & benediction',w:'Pastor'},
+{n:'Choral benediction',w:'Choir',s:ben,x:'Verse 1 only, recess after',c:1}];
+const DRESS={advent:'Black robes with purple Advent stoles',xmas:'Concert black under white robes, gold stoles',white:'All white',robe:'Black robes, white stoles',reh:'Casual. Bring your black folder and a pencil.'};
+const EVENTS=[
+{id:'e1',date:'2026-12-17',time:'19:00',k:'rehearsal',t:'Thursday rehearsal',p:'Choir room',dress:DRESS.reh,songs:['veni','gotell','silent','hall']},
+{id:'e2',date:'2026-12-20',time:'11:00',call:'10:15',k:'service',t:'Fourth Sunday of Advent',p:'Sanctuary',dress:DRESS.advent,order:svc('veni','gotell','precious','amazing')},
+{id:'e3',date:'2026-12-23',time:'18:30',k:'rehearsal',t:'Christmas Eve dress rehearsal',p:'Sanctuary',dress:'Bring your robe for fitting check',songs:['silent','hall','gotell']},
+{id:'e4',date:'2026-12-24',time:'19:00',call:'17:45',k:'special',t:'Christmas Eve Candlelight Service',p:'Sanctuary',dress:DRESS.xmas,order:svc('gotell','hall','silent','silent')},
+{id:'e5',date:'2026-12-27',time:'11:00',call:'10:15',k:'service',t:'First Sunday after Christmas',p:'Sanctuary',dress:DRESS.robe,order:svc('gotell','amazing','precious','amazing')},
+{id:'e6',date:'2026-12-31',time:'22:00',call:'21:15',k:'special',t:'Watch Night Service',p:'Sanctuary',dress:DRESS.white,order:svc('amazing','total','precious','lift')},
+{id:'e7',date:'2027-01-03',time:'11:00',call:'10:15',k:'service',t:'Epiphany Sunday',p:'Sanctuary',dress:DRESS.robe,order:svc('amazing','total','precious','amazing')},
+{id:'e8',date:'2027-01-07',time:'19:00',k:'rehearsal',t:'Thursday rehearsal',p:'Choir room',dress:DRESS.reh,songs:['total','lift','ave']},
+{id:'e9',date:'2027-01-10',time:'11:00',call:'10:15',k:'service',t:'Second Sunday after Epiphany',p:'Sanctuary',dress:DRESS.robe,order:svc('amazing','lift','total','amazing')}
+];
+const NEWS=[
+{id:'n1',t:'Christmas Eve call time is now 5:45 PM',b:'We need the extra 15 minutes to line up candles before the doors open. Please eat beforehand.',by:'Min. Jerome Carter',d:'2026-12-14',pin:1,urg:1},
+{id:'n2',t:'Purple Advent stoles this Sunday',b:'Stoles are on the rack by the choir-room door. Return them to the same hanger after service.',by:'Robe Ministry',d:'2026-12-13',pin:1},
+{id:'n3',t:'New practice tracks: Hallelujah Chorus',b:'Soprano, alto, tenor and bass tracks are up in the Music tab. Tenors, give measures 9–12 a few extra passes.',by:'Min. Jerome Carter',d:'2026-12-12'},
+{id:'n4',t:'Watch Night choir sign-up',b:'Mark yourself present on the Schedule tab by Sunday so we know if we have all four parts.',by:'Yolanda Brooks',d:'2026-12-10'}];
+const PRAYERS=[
+{id:'p1',by:'Carolyn Mitchell',k:'Prayer',t:'Please keep my mother in prayer as she recovers this week.',d:'2026-12-14',n:9},
+{id:'p2',by:'Andre Wilkins',k:'Praise',t:'Praise report: I start my new job on January 4!',d:'2026-12-13',n:14},
+{id:'p3',by:'Gloria Hayes',k:'Celebration',t:'Celebrating 25 years of singing in this choir this month. God is good.',d:'2026-12-11',n:21}];
+const CHATS={
+S:[['Gloria Hayes','Sopranos, the high G in Hallelujah: support from the belly, not the throat.'],['Tamika Rollins','Got it. Can we run it at 6:45 Thursday?']],
+A:[['Yolanda Brooks','Altos lead the call on Go Tell It. Big and confident!'],['Keisha Daniels','I\'ll bring extra pencils.']],
+T:[['Reginald Thomas','Tenors, measures 9–12 of the Hallelujah Chorus need work. Let\'s meet 6:30 before Thursday rehearsal.'],['Andre Wilkins','I\'ll be there.']],
+B:[['Harold Grant','Basses: bring pencils Thursday, we\'re marking breaths in Precious Lord.']],
+L:[['Min. Jerome Carter','Section leaders, please send me your Christmas Eve headcount by Monday.'],['Gloria Hayes','Sopranos are 5 of 5.']]};
+
+/* ---------- state ---------- */
+const KEY='mtzion-choir-v1';
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=Object.assign({role:'member',rsvp:{},ann:{},checks:{},prayers:PRAYERS,chats:CHATS,news:NEWS,songsX:[],eventsX:[],offline:null,prayed:{},yt:{},words:{}},S||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const V={song:null,tab:'score',season:'All',q:'',month:null,day:null,ctab:'dir',chat:null,dq:'',tool:'none'};
+const PDF={};
+const isAdmin=()=>S.role!=='member';
+const ytId=u=>{u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/)||u.match(/^([A-Za-z0-9_-]{11})$/);return m?m[1]:null};
+const vids=id=>S.yt[id]||[];
+const textOf=s=>S.words[s.id]||s.text;
+const wordsLines=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split('|').map(x=>x.trim()));
+const songs=()=>SONGS.concat(S.songsX);
+const song=id=>songs().find(s=>s.id===id);
+const events=()=>EVENTS.concat(S.eventsX).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const ev=id=>events().find(e=>e.id===id);
+const TODAY=ymd(new Date());
+const upcoming=()=>{const u=events().filter(e=>e.date>=TODAY);return u.length?u:events()};
+const thisSunday=()=>upcoming().find(e=>e.k==='service')||events().find(e=>e.k==='service');
+const evSongs=e=>e.order?[...new Set(e.order.filter(o=>o.s).map(o=>o.s))]:(e.songs||[]);
+const songDates=id=>events().filter(e=>evSongs(e).includes(id)).map(e=>e.date);
+const rsvpOf=(m,e)=>{if(m==='me')return S.rsvp[e]||null;const h=hash(m+e);return h%9===0?'out':h%5===0?null:'in'};
+
+/* ---------- shared bits ---------- */
+const evRow=e=>`<button class="ev" data-act="event" data-v="${esc(e.id)}"><span class="d"><span>${fD(e.date,{month:'short'})}</span><b>${dOf(e.date).getDate()}</b></span><span class="t"><b>${esc(e.t)}</b><span class="mut sm">${fD(e.date,{weekday:'long'})} · ${t12(e.time)}${e.call?' · call '+t12(e.call):''} · ${esc(e.p)}</span></span>${e.k!=='rehearsal'?`<span class="tag${e.k==='special'?' g':''}">${e.k==='special'?'Special':'Service'}</span>`:''}</button>`;
+const rsvpBtns=(eid,cls='')=>{const r=S.rsvp[eid];return `<div class="rsvp ${cls}"><button data-act="rsvp" data-v="${eid}|in" aria-pressed="${r==='in'}">I'll be there</button><button data-act="rsvp" data-v="${eid}|out" aria-pressed="${r==='out'}">I'll be absent</button></div>`};
+
+/* ---------- Home ---------- */
+function home(){
+ const e=thisSunday();const choir=(e.order||[]).filter(o=>o.c);
+ const pins=S.news.filter(n=>n.pin),rest=S.news.filter(n=>!n.pin);
+ const ready=S.offline===e.id;
+ const next=upcoming().filter(x=>x.id!==e.id).slice(0,3);
+ return `
+ <p class="note" style="margin:0 0 10px">Prototype with sample choir data. RSVPs, notes and posts save in this browser only.</p>
+ <section class="hero">
+  <div><span class="lbl">This Sunday</span><h2>${esc(e.t)}</h2><div>${fD(e.date,{weekday:'long',month:'long',day:'numeric'})}</div>
+   <div class="facts"><div><span>Call time</span><b>${t12(e.call)}</b></div><div><span>Service</span><b>${t12(e.time)}</b></div><div style="grid-column:1/-1"><span>Wear</span><b>${esc(e.dress)}</b></div></div>
+   ${rsvpBtns(e.id)}
+  </div>
+  <div><span class="lbl">What we're singing</span><ul class="sing">${choir.map(o=>{const s=song(o.s);return `<li><button data-act="song" data-v="${o.s}"><span><b>${esc(s?s.t:o.s)}</b><br><small>${esc(o.n)}</small></span><span aria-hidden="true">›</span></button></li>`}).join('')}</ul></div>
+ </section>
+ <section class="card sec"><div class="dl"><div style="flex:1 1 260px"><b>${ready?'Sunday\'s music is on this phone':'Download for Sunday'}</b><div class="sm mut">${ready?'Scores and practice tracks open without a signal.':'Save this week\'s scores and tracks so they open in the sanctuary with no signal.'}</div></div>
+  ${ready?'<span class="tag g">Ready offline</span>':`<div class="bar" id="dlb"><i></i></div><button class="btn" data-act="dl" data-v="${e.id}">Download</button>`}</div>
+  <p class="note">Simulated here. The real app caches these files on the device.</p></section>
+ <section class="sec"><div class="head"><h2>Announcements</h2>${isAdmin()?'<button class="btn sm" data-act="newnews">New announcement</button>':''}</div>
+  <div class="news">${pins.concat(rest).map(n=>`<article class="${n.urg?'urg':n.pin?'pin':''}"><div class="row">${n.urg?'<span class="tag" style="background:var(--no);color:var(--bg)">Urgent</span>':''}${n.pin?'<span class="tag g">Pinned</span>':''}<span class="sm mut">${fD(n.d)} · ${esc(n.by)}</span></div><h3>${esc(n.t)}</h3><p>${esc(n.b)}</p>${isAdmin()?`<div class="row" style="margin-top:10px"><button class="btn alt sm" data-act="pin" data-v="${n.id}">${n.pin?'Unpin':'Pin'}</button><button class="btn alt sm" data-act="delnews" data-v="${n.id}">Delete</button></div>`:''}</article>`).join('')}</div></section>
+ <section class="sec"><h2>Coming up</h2><div class="list">${next.map(evRow).join('')}</div></section>`;
+}
+
+/* ---------- Music ---------- */
+const SEASONS=['All','Advent','Christmas','General','Lent','Easter'];
+function musicList(){
+ const q=V.q.toLowerCase();
+ const list=songs().filter(s=>(V.season==='All'||s.season===V.season)&&(!q||(s.t+' '+s.by).toLowerCase().includes(q)))
+  .map(s=>({s,next:songDates(s.id).find(d=>d>=TODAY)||''})).sort((a,b)=>(a.next||'9')<(b.next||'9')?-1:1);
+ return list.length?list.map(({s,next})=>`<button class="song" data-act="song" data-v="${esc(s.id)}"><b>${esc(s.t)}</b><span class="mut sm">${esc(s.by)}</span><span class="row"><span class="tag">${esc(s.season)}</span>${next?`<span class="tag g">Sing ${fD(next,{month:'short',day:'numeric'})}</span>`:''}${vids(s.id).length?'<span class="tag g">Video</span>':''}${s.lang&&s.lang!=='English'?`<span class="tag">${esc(s.lang)}</span>`:''}</span></button>`).join(''):'<p class="mut">No songs match.</p>';
+}
+function music(){
+ if(V.song)return songView();
+ return `<div class="head"><h2>Music library</h2>${isAdmin()?'<button class="btn sm" data-act="newsong">Add song</button>':''}</div>
+ <input type="search" id="mq" placeholder="Search by title or composer" value="${esc(V.q)}" aria-label="Search songs">
+ <div class="chips" style="margin-top:12px">${SEASONS.map(x=>`<button class="chip" data-act="season" data-v="${x}" aria-pressed="${V.season===x}">${x}</button>`).join('')}</div>
+ <div class="songs" id="slist">${musicList()}</div>`;
+}
+function songView(){
+ const s=song(V.song);if(!s){V.song=null;return music()}
+ const dates=songDates(s.id);
+ const tabs=[['score','Score & practice'],['sing','Listen & sing along'],['words','Words & pronunciation'],['info','Details']];
+ let body='';
+ if(V.tab==='score'){
+  body=`<div class="row" style="margin-bottom:12px"><button class="btn" data-act="load" data-v="${s.id}">Play practice tracks</button><label class="btn alt sm" style="display:inline-flex;align-items:center">Open a PDF copy<input type="file" accept="application/pdf" id="pdfin" hidden></label></div>
+  <div class="tools" role="toolbar" aria-label="Markup tools">${[['none','Read'],['pen','Pen'],['hi','Highlight'],['’','Breath'],['p','p'],['mf','mf'],['f','f'],['cresc.','cresc.'],['Watch!','Watch!']].map(([v,l])=>`<button data-act="tool" data-v="${esc(v)}" aria-pressed="${V.tool===v}">${esc(l)}</button>`).join('')}<button data-act="undo">Undo</button><button data-act="clear">Clear</button></div>
+  <div class="sheet" id="sheet">${PDF[s.id]?'<div id="pdfp" class="mut" style="padding:20px">Opening PDF…</div>':scoreSVG(s)}<canvas id="ink"></canvas></div>
+  <p class="note">${PDF[s.id]?'Your PDF is open for this visit only. Markings save per song on this device.':'Sample notation. Choose Read to scroll; pick a tool to mark breaths, dynamics and cues. The highlighted bar follows the practice track.'}</p>`;
+ }else if(V.tab==='sing'){body=singView(s)}else if(V.tab==='words'){
+  const tx=textOf(s),hasP=tx&&tx.some(l=>l[1]);
+  body=(tx?`<table class="words"><thead><tr><th>Text</th>${hasP?'<th>Say it</th><th>Meaning</th>':''}</tr></thead><tbody>${tx.map(l=>`<tr><td>${esc(l[0])}</td>${hasP?`<td class="pr">${esc(l[1]||'')}</td><td>${esc(l[2]||'')}</td>`:''}</tr>`).join('')}</tbody></table>${hasP?'<p class="note">Capitals mark the stressed syllable.</p>':''}`:'<p class="card">The words for this piece are in your printed copy. They are under license, so we don\'t post them in the app.</p>')+(isAdmin()?`<div class="admin"><span class="lbl">Admin · words</span><p class="sm" style="margin:6px 0 10px">Post words only for public-domain pieces or songs your church's license covers.</p><button class="btn sm" data-act="editwords" data-v="${s.id}">${tx?'Edit words':'Add words'}</button></div>`:'');
+ }else{
+  body=`<dl class="kv"><dt>Voicing</dt><dd>${esc(s.voicing)}</dd><dt>Length</dt><dd>${esc(s.len||'')}</dd><dt>Language</dt><dd>${esc(s.lang)}</dd><dt>Season</dt><dd>${esc(s.season)}</dd><dt>Scheduled</dt><dd>${dates.length?dates.map(d=>fD(d)).join(', '):'Not yet scheduled'}</dd></dl>
+  <div class="card" style="margin-top:16px"><span class="lbl">From the director</span><p style="margin:6px 0 0">${esc(s.dn||'')}</p></div>
+  ${isAdmin()?`<div class="admin"><span class="lbl">Admin only · licensing</span><p style="margin:6px 0 0"><b>${esc(s.lic||'Not entered')}</b></p><p class="note">Members never see this. Check it before a service is streamed.</p></div>`:''}`;
+ }
+ return `<button class="back" data-act="back">‹ All music</button>
+ <h2 style="font-size:clamp(28px,5vw,40px);margin-top:4px">${esc(s.t)}</h2><div class="mut">${esc(s.by)}</div>
+ <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-act="stab" data-v="${k}" aria-selected="${V.tab===k}">${l}</button>`).join('')}</div>${body}`;
+}
+
+function lyricsHTML(s){const tx=textOf(s);
+ return tx?`<div class="lyr" style="--fz:${V.fz||20}px">${tx.map(l=>`<p>${esc(l[0])}${l[1]?`<span class="pr">${esc(l[1])}</span>`:''}${l[2]?`<span class="mn">${esc(l[2])}</span>`:''}</p>`).join('')}</div>`:`<p class="card">The words are in your printed copy.${isAdmin()?' Add them on the Words tab if your license covers it.':''}</p>`}
+function singView(s){
+ const vs=vids(s.id);if(V.vid==null||!vs.find(v=>v.k===V.vid))V.vid=vs[0]?vs[0].k:null;const cur=vs.find(v=>v.k===V.vid);
+ const watch=cur?'https://www.youtube.com/watch?v='+cur.v:'';
+ const video=cur?`<div class="frame"><div class="ph">If the video doesn\x27t start here, tap Open on YouTube below.</div><iframe src="https://www.youtube-nocookie.com/embed/${cur.v}?rel=0&playsinline=1" title="${esc(cur.l)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <div class="row" style="justify-content:space-between;margin-top:8px"><b>${esc(cur.l)}</b><a class="yt" href="${watch}" target="_blank" rel="noopener">Open on YouTube ›</a></div>
+  ${vs.length>1?`<div class="chips" style="margin-top:8px">${vs.map(v=>`<button class="chip" data-act="vid" data-v="${v.k}" aria-pressed="${v.k===V.vid}">${esc(v.l)}</button>`).join('')}</div>`:''}`
+  :`<div class="frame"><div class="ph">${isAdmin()?'Add a YouTube link below so members can listen while they read the words.':'No video has been added for this song yet.'}</div></div>`;
+ const admin=isAdmin()?`<div class="admin"><span class="lbl">Admin · YouTube videos</span>
+  <form class="f" data-form="yt" style="margin-top:8px"><label>YouTube link<input type="text" name="u" required placeholder="https://www.youtube.com/watch?v=… or youtu.be/…" inputmode="url"></label>
+  <label>Label<select class="f" name="l"><option>Reference recording</option><option>Our choir</option><option>Lyric video</option><option>Rehearsal walkthrough</option></select></label><button class="btn sm">Add video</button></form>
+  ${vs.length?`<div class="vlist">${vs.map(v=>`<div class="r"><span>${esc(v.l)} <span class="mut sm">youtu.be/${esc(v.v)}</span></span><button class="btn alt sm" data-act="delyt" data-v="${v.k}">Remove</button></div>`).join('')}</div>`:''}</div>`:'';
+ return `<div class="sing2"><div class="vid">${video}</div><div><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="lbl">Words</span><span class="row"><button class="btn alt sm" data-act="fz" data-v="-2" aria-label="Smaller words">A−</button><button class="btn alt sm" data-act="fz" data-v="2" aria-label="Larger words">A+</button></span></div>${lyricsHTML(s)}</div></div>${admin}`;
+}
+
+/* notation + practice audio (sample) */
+const SOP=[[[67,1],[72,1],[71,1],[72,1]],[[69,1],[72,1],[77,1],[76,1]],[[74,2],[71,1],[74,1]],[[76,1],[74,1],[72,2]],[[72,1],[76,1],[76,1],[72,1]],[[74,1],[77,1],[74,1],[72,1]],[[71,1],[74,1],[79,1],[77,1]],[[76,2],[72,2]]];
+const half=a=>a.map(b=>[[b[0],2],[b[1],2]]);
+const PARTS={S:SOP,A:half([[64,64],[65,64],[62,62],[64,64],[64,64],[65,65],[62,65],[64,64]]),T:half([[55,55],[57,57],[59,59],[55,55],[57,57],[57,57],[59,59],[55,55]]),B:half([[48,48],[53,53],[55,55],[48,48],[45,45],[50,50],[43,55],[48,48]])};
+const step=m=>(Math.floor(m/12)-1)*7+[0,0,1,1,2,3,3,4,4,5,5,6][m%12];
+function scoreSVG(s){
+ const bw=180,x0=40;let o=`<svg viewBox="0 0 800 410" role="img" aria-label="Sample SATB score for ${esc(s.t)}">`;
+ for(let sy=0;sy<2;sy++){
+  const yT=40+sy*195,yB=yT+90;
+  for(let b=0;b<4;b++){const bi=sy*4+b,bx=x0+b*bw;o+=`<rect id="bar${bi}" class="bar" x="${bx}" y="${yT-14}" width="${bw}" height="${yB+56-yT}"/><text class="bn" x="${bx+3}" y="${yT-18}">${bi+1}</text>`}
+  for(const y0 of [yT,yB])for(let i=0;i<5;i++)o+=`<line class="st" x1="${x0}" x2="${x0+4*bw}" y1="${y0+i*10}" y2="${y0+i*10}"/>`;
+  for(let b=0;b<=4;b++){const x=x0+b*bw;o+=`<line class="bl" x1="${x}" x2="${x}" y1="${yT}" y2="${yB+40}"${b===4&&sy===1?' style="stroke-width:4"':''}/>`}
+  o+=`<text class="vl" x="4" y="${yT+24}">S A</text><text class="vl" x="4" y="${yB+24}">T B</text>`;
+  for(let b=0;b<4;b++){const bi=sy*4+b,bx=x0+b*bw;
+   for(const[p,tr,up]of[['S',1,1],['A',1,0],['T',0,1],['B',0,0]]){let beat=0;
+    for(const[m,d]of PARTS[p][bi]){const x=bx+24+beat*(bw-34)/4,y=tr?yT+(38-step(m))*5:yB+(26-step(m))*5;
+     o+=`<ellipse class="${d>=2?'ho':'nh'}" cx="${x}" cy="${y}" rx="6.2" ry="4.4" transform="rotate(-20 ${x} ${y})"/><line class="sm2" x1="${up?x+5.6:x-5.6}" x2="${up?x+5.6:x-5.6}" y1="${y}" y2="${up?y-32:y+32}"/>`;beat+=d}}}
+ }
+ return o+'</svg>';
+}
+const P={song:null,part:'Full',pos:0,playing:false,rate:1,loop:false,nodes:[],notes:[],total:0,spb:1,t0:0,p0:0};
+let AC=null,master=null;
+function buildNotes(s){P.spb=60/s.tempo;P.notes=[];for(let r=0;r<3;r++)for(const p in PARTS){let beat=r*32;for(const bar of PARTS[p])for(const[m,d]of bar){P.notes.push({p,m,s:beat*P.spb,e:(beat+d)*P.spb});beat+=d}}P.total=96*P.spb}
+function stopNodes(){for(const n of P.nodes){try{n.stop()}catch(e){}}P.nodes=[]}
+function play(){
+ try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.22;master.connect(AC.destination)}AC.resume()}catch(e){toast('Audio is not available in this browser');return}
+ const now=AC.currentTime+.05;P.t0=now;P.p0=P.pos;
+ for(const n of P.notes){if(n.e<=P.pos)continue;const st=Math.max(n.s,P.pos),a=now+(st-P.pos)/P.rate,b=now+(n.e-P.pos)/P.rate;
+  const v=P.part==='Full'?.5:(P.part===n.p?1:.16),o=AC.createOscillator(),g=AC.createGain();
+  o.type=n.p==='B'?'sine':'triangle';o.frequency.value=440*2**((n.m-69)/12);
+  g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v*(n.p==='B'?1.4:1),a+.04);g.gain.setTargetAtTime(v*.6,a+.1,.3);g.gain.setTargetAtTime(0,Math.max(a+.05,b-.06),.03);
+  o.connect(g).connect(master);o.start(a);o.stop(b+.1);P.nodes.push(o)}
+ P.playing=true;requestAnimationFrame(tick);plUI()}
+function pause(){if(P.playing){P.pos=curPos();stopNodes();P.playing=false}plUI()}
+const curPos=()=>Math.max(P.p0,P.p0+(AC.currentTime-P.t0)*P.rate);
+function tick(){if(!P.playing)return;P.pos=curPos();if(P.pos>=P.total){stopNodes();P.playing=false;P.pos=0;if(P.loop)play();else plUI();return}plUI();requestAnimationFrame(tick)}
+function seek(x){const w=P.playing;if(w){P.pos=curPos();stopNodes();P.playing=false}P.pos=Math.min(Math.max(0,x),P.total-.01);if(w)play();else plUI()}
+const mmss=t=>Math.floor(t/60)+':'+pad(Math.floor(t%60));
+function plUI(){
+ $('#pl-c').textContent=mmss(P.pos/P.rate)+' / '+mmss(P.total/P.rate);
+ if(document.activeElement!==$('#pl-r'))$('#pl-r').value=Math.round(P.pos/P.total*1000)||0;
+ $('#pl-pp').textContent=P.playing?'Pause':'Play';
+ const bi=Math.floor(P.pos/(4*P.spb))%8;
+ document.querySelectorAll('.bar.now').forEach(r=>{if(r.id!=='bar'+bi||V.song!==P.song)r.classList.remove('now')});
+ if(V.song===P.song&&(P.playing||P.pos>0)){const r=document.getElementById('bar'+bi);r&&r.classList.add('now')}
+}
+function loadSong(id){const s=song(id);if(!s)return;if(P.song!==id){pause();P.song=id;P.pos=0;buildNotes(s)}
+ $('#pl-t').textContent=s.t;$('#player').hidden=false;document.body.classList.add('hasp');partChips();plUI()}
+function partChips(){$('#pl-parts').innerHTML=['Full','S','A','T','B'].map(p=>`<button class="chip" data-act="part" data-v="${p}" aria-pressed="${P.part===p}">${p==='Full'?'Full mix':SECS[p]}</button>`).join('')}
+
+/* annotation layer */
+let inkRO=null,drawing=null;
+const annKey=()=>V.song+(PDF[V.song]?':pdf':'');
+const strokes=()=>S.ann[annKey()]||(S.ann[annKey()]=[]);
+function paint(){const cv=$('#ink');if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+ for(const k of strokes()){if(k.t==='stamp'){c.fillStyle='#b0142c';c.font=`italic 700 ${Math.round(W/34)}px Georgia,serif`;c.fillText(k.txt,k.x*W,k.y*H);continue}
+  c.strokeStyle=k.t==='hi'?'rgba(255,205,40,.45)':'#b0142c';c.lineWidth=(k.t==='hi'?W/60:W/320);c.lineCap=c.lineJoin='round';c.beginPath();k.pts.forEach(([x,y],i)=>i?c.lineTo(x*W,y*H):c.moveTo(x*W,y*H));c.stroke()}}
+function setupInk(){
+ if(inkRO){inkRO.disconnect();inkRO=null}
+ const sh=$('#sheet'),cv=$('#ink');if(!sh||!cv)return;
+ const fit=()=>{const d=window.devicePixelRatio||1;cv.width=sh.clientWidth*d;cv.height=sh.clientHeight*d;paint()};
+ inkRO=new ResizeObserver(fit);inkRO.observe(sh);
+ cv.classList.toggle('on',V.tool!=='none');
+ const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+ cv.onpointerdown=e=>{if(V.tool==='none')return;e.preventDefault();const[x,y]=pt(e);
+  if(V.tool==='pen'||V.tool==='hi'){drawing={t:V.tool,pts:[[x,y]]};strokes().push(drawing);cv.setPointerCapture(e.pointerId)}
+  else{strokes().push({t:'stamp',txt:V.tool,x,y});save();paint()}};
+ cv.onpointermove=e=>{if(!drawing)return;drawing.pts.push(pt(e));paint()};
+ cv.onpointerup=cv.onpointercancel=()=>{if(drawing){drawing=null;save()}};
+ if(PDF[V.song])renderPDF(V.song);
+ if(P.song===V.song)plUI();
+}
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function renderPDF(id){
+ const box=$('#pdfp');if(!box)return;
+ try{
+  if(!window.pdfjsLib){const b='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await loadScript(b+'pdf.min.js');await loadScript(b+'pdf.worker.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=b+'pdf.worker.min.js'}
+  const doc=await pdfjsLib.getDocument({data:PDF[id].slice(0)}).promise;const frag=document.createDocumentFragment();
+  for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:2}),c=document.createElement('canvas');c.className='pg';c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;frag.appendChild(c)}
+  if(V.song===id&&$('#pdfp')){$('#pdfp').replaceWith(frag)}
+ }catch(e){if($('#pdfp'))$('#pdfp').textContent='That PDF could not be opened.'}
+}
+
+/* ---------- Schedule ---------- */
+function schedule(){
+ const evs=events(),first=upcoming()[0];
+ if(!V.month)V.month=first.date.slice(0,7);
+ if(!V.day)V.day=first.date;
+ const[y,m]=V.month.split('-').map(Number),start=new Date(y,m-1,1);start.setDate(1-start.getDay());
+ let cells='';for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d),es=evs.filter(e=>e.date===k);
+  cells+=`<button data-act="day" data-v="${k}" class="${d.getMonth()!==m-1?'out':''}${k===TODAY?' today':''}" aria-pressed="${V.day===k}" aria-label="${fD(k,{month:'long',day:'numeric'})}${es.length?', '+es.length+' event':''}"><span>${d.getDate()}</span><i>${es.map(e=>`<span class="${e.k}"></span>`).join('')}</i></button>`}
+ const dayEv=evs.filter(e=>e.date===V.day);
+ return `<div class="head"><h2>Schedule</h2><div class="row"><button class="btn alt sm" data-act="ics">Sync to my calendar</button>${isAdmin()?'<button class="btn sm" data-act="newevent">Add event</button>':''}</div></div>
+ <div class="grid">
+ <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn alt sm" data-act="mon" data-v="-1" aria-label="Previous month">‹</button><h3 style="font-size:22px">${start.getMonth()===m-1?'':''}${new Date(y,m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h3><button class="btn alt sm" data-act="mon" data-v="1" aria-label="Next month">›</button></div>
+  <div class="cal">${['S','M','T','W','T','F','S'].map(d=>`<span class="wd">${d}</span>`).join('')}${cells}</div>
+  <div class="row sm mut" style="margin-top:10px;gap:14px"><span><span class="tag" style="background:var(--wine);color:var(--bg)">●</span> Service</span><span><span class="tag g">●</span> Special</span><span><span class="tag" style="background:var(--mut);color:var(--bg)">●</span> Rehearsal</span></div></div>
+ <div><h3 style="font-size:22px;margin-bottom:10px">${fD(V.day,{weekday:'long',month:'long',day:'numeric'})}</h3><div class="list">${dayEv.length?dayEv.map(evRow).join(''):'<p class="mut">Nothing scheduled.</p>'}</div>
+ <h3 style="font-size:22px;margin:22px 0 10px">Next up</h3><div class="list">${upcoming().slice(0,5).map(evRow).join('')}</div></div>
+ </div>`;
+}
+function eventModal(id){
+ const e=ev(id);if(!e)return;const ss=evSongs(e);
+ let h=`<div class="mh"><div><span class="lbl">${e.k==='rehearsal'?'Rehearsal':e.k==='special'?'Special service':'Sunday service'}</span><h2>${esc(e.t)}</h2></div><button data-act="close" aria-label="Close">×</button></div>
+ <dl class="kv" style="margin-top:10px"><dt>When</dt><dd>${fD(e.date,{weekday:'long',month:'long',day:'numeric'})}, ${t12(e.time)}</dd>${e.call?`<dt>Call time</dt><dd><b>${t12(e.call)}</b></dd>`:''}<dt>Where</dt><dd>${esc(e.p)}</dd><dt>Wear</dt><dd>${esc(e.dress)}</dd></dl>
+ <div style="margin-top:6px">${rsvpBtns(e.id,'in')}</div>`;
+ if(e.order)h+=`<h3 style="font-size:22px;margin:22px 0 10px">Order of service</h3><ol class="order">${e.order.map(o=>{const s=o.s&&song(o.s);return `<li class="${o.c?'c':''}"><span><b>${esc(o.n)}</b>${s?` · <button data-act="song" data-v="${o.s}">${esc(s.t)}</button>`:''}</span><span>${esc(o.w)}</span>${o.x?`<small>${esc(o.x)}</small>`:''}</li>`}).join('')}</ol>`;
+ else if(ss.length)h+=`<h3 style="font-size:22px;margin:22px 0 10px">We'll work on</h3><div class="list">${ss.map(i=>{const s=song(i);return s?`<button class="ev" data-act="song" data-v="${i}"><span class="t"><b>${esc(s.t)}</b><span class="mut sm">${esc(s.by)}</span></span></button>`:''}).join('')}</div>`;
+ if(isAdmin()){
+  const rows=Object.keys(SECS).map(k=>{const ms=MEMBERS.filter(m=>m.sec===k),r=ms.map(m=>rsvpOf(m.id,e.id));return{k,n:ms.length,i:r.filter(x=>x==='in').length,o:r.filter(x=>x==='out').length,out:ms.filter((m,j)=>r[j]==='out').map(m=>m.name),nr:ms.filter((m,j)=>!r[j]).map(m=>m.name)}});
+  h+=`<div class="admin"><span class="lbl">Admin · vocal balance</span><div class="att" style="margin-top:10px">${rows.map(r=>`<div class="r"><b>${SECS[r.k]}</b><div class="b" role="img" aria-label="${r.i} of ${r.n} coming, ${r.o} absent"><i style="width:${r.i/r.n*100}%"></i><em style="width:${r.o/r.n*100}%"></em></div><span>${r.i} / ${r.n}</span></div>`).join('')}</div>
+  <p class="sm" style="margin:12px 0 0"><b>Absent:</b> ${rows.flatMap(r=>r.out).map(esc).join(', ')||'none'}<br><b>No reply:</b> ${rows.flatMap(r=>r.nr).map(esc).join(', ')||'none'}</p>
+  <p class="note">Green is coming, red is absent, grey is no reply. Sample members.</p></div>`;
+ }
+ modal(h);
+}
+function ics(){
+ const st=s=>s.replace(/[-:]/g,'');
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//2nd Mt Zion Music Ministry//Choir//EN','X-WR-CALNAME:2nd Mt. Zion Choir'];
+ for(const e of events()){const[h,mi]=e.time.split(':').map(Number);const end=pad((h+(e.k==='rehearsal'?2:1)+(e.k!=='rehearsal'?1:0))%24)+pad(mi);
+  lines.push('BEGIN:VEVENT','UID:'+e.id+'@mtzion-choir','DTSTART;TZID=America/New_York:'+st(e.date)+'T'+st(e.call||e.time)+'00','DTEND;TZID=America/New_York:'+st(e.date)+'T'+end+'00','SUMMARY:'+e.t,'LOCATION:'+e.p,'DESCRIPTION:'+(e.call?'Call '+t12(e.call)+', service '+t12(e.time)+'. ':'')+'Wear: '+e.dress,'END:VEVENT')}
+ lines.push('END:VCALENDAR');return lines.join('\n');
+}
+
+/* ---------- Choir ---------- */
+function choir(){
+ const tabs=[['dir','Directory'],['pray','Prayer wall'],['chat','Section chats'],['res','Resources']];
+ const t={dir:dirTab,pray:prayTab,chat:chatTab,res:resTab}[V.ctab]();
+ return `<div class="head"><h2>Choir</h2></div><div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-act="ctab" data-v="${k}" aria-selected="${V.ctab===k}">${l}</button>`).join('')}</div>${t}`;
+}
+function dirList(){const q=V.dq.toLowerCase();
+ return Object.keys(SECS).map(k=>{const ms=MEMBERS.filter(m=>m.sec===k&&m.name.toLowerCase().includes(q));return ms.length?`<div class="sect"><h3>${SECS[k]}s <span class="sm mut">${ms.length}</span></h3>${ms.map(m=>`<div class="mem"><span><b>${esc(m.name)}${m.id==='me'?' (you)':''}</b> ${m.lead?'<span class="tag g">Section leader</span>':''}</span><a href="tel:${m.phone}">${m.phone}</a></div>`).join('')}</div>`:''}).join('')||'<p class="mut">No one by that name.</p>'}
+function dirTab(){return `<input type="search" id="dq" placeholder="Find a member" value="${esc(V.dq)}" aria-label="Find a member">
+ <div class="sect"><h3>Ministry staff</h3>${STAFF.map(m=>`<div class="mem"><span><b>${esc(m.name)}</b> <span class="mut sm">${esc(m.role)}</span></span><a href="tel:${m.phone}">${m.phone}</a></div>`).join('')}</div>
+ <div id="dlist">${dirList()}</div><p class="note">Sample names and 555 numbers.</p>`}
+function prayTab(){
+ const vis=S.prayers.filter(p=>!p.priv||isAdmin()||p.mine);
+ return `<form class="f card" data-form="prayer"><label>Share a prayer request, praise or celebration<textarea name="t" required maxlength="500"></textarea></label>
+ <div class="two"><label>Kind<select class="f" name="k"><option>Prayer</option><option>Praise</option><option>Celebration</option></select></label><label class="cb" style="align-self:end"><input type="checkbox" name="priv"> Only the director can see this</label></div>
+ <button class="btn">Post</button></form>
+ <div class="list" style="margin-top:16px">${vis.map(p=>`<div class="prayer"><div class="row"><span class="tag${p.k==='Prayer'?'':' g'}">${esc(p.k)}</span>${p.priv?'<span class="tag">Director only</span>':''}<span class="sm mut">${esc(p.by)} · ${fD(p.d)}</span></div><p>${esc(p.t)}</p><button class="btn alt sm" data-act="pray" data-v="${p.id}" aria-pressed="${!!S.prayed[p.id]}">${S.prayed[p.id]?'Praying with you':'I\'m praying'} · ${p.n+(S.prayed[p.id]?1:0)}</button></div>`).join('')}</div>`;
+}
+function chatTab(){
+ const allowed=isAdmin()?['S','A','T','B','L']:['T'];
+ const names={...SECS,L:'Section leaders'};
+ if(!allowed.includes(V.chat))V.chat=allowed[0];
+ const msgs=S.chats[V.chat]||[];
+ return `<div class="chips">${allowed.map(k=>`<button class="chip" data-act="chat" data-v="${k}" aria-pressed="${V.chat===k}">${names[k]}${k==='L'?'':'s'}</button>`).join('')}</div>
+ ${isAdmin()?'':'<p class="note">You see your own section\'s chat. Leaders and the director see every section.</p>'}
+ <div class="card" style="margin-top:14px"><div class="chat" id="chatbox">${msgs.map(([w,t])=>`<div class="msg${w==='You'?' me':''}"><small>${esc(w)}</small>${esc(t)}</div>`).join('')}</div>
+ <form class="row" data-form="chat" style="margin-top:12px;flex-wrap:nowrap"><input type="text" name="t" placeholder="Message ${esc(names[V.chat])}${V.chat==='L'?'':'s'}" required aria-label="Message" style="flex:1"><button class="btn">Send</button></form></div>`;
+}
+const CHECK=['Meet the Minister of Music','Voice placement with your section leader','Robe fitting with the Robe Ministry','Pick up your black folder and folder number','Read rehearsal etiquette below','Say hello in your section chat','Tap "Download for Sunday" before your first service'];
+function resTab(){
+ const done=CHECK.filter((c,i)=>S.checks[i]).length;
+ return `<div class="card"><div class="head" style="margin:0"><h3 style="font-size:22px">New member checklist</h3><span class="tag g">${done} of ${CHECK.length}</span></div>
+ ${CHECK.map((c,i)=>`<label class="chk"><input type="checkbox" data-check="${i}" ${S.checks[i]?'checked':''}><span>${esc(c)}</span></label>`).join('')}</div>
+ <div class="res sec">
+ <div class="card"><h3 style="font-size:22px">Dress & robes</h3><ul><li>Sundays: black robe, stole in the season's color.</li><li>Concerts: concert black, closed black shoes.</li><li>Watch Night and Easter: all white.</li><li>No large jewelry or perfume in the loft.</li></ul></div>
+ <div class="card"><h3 style="font-size:22px">Robe care</h3><ul><li>Hang your robe on your numbered hanger after service.</li><li>Never take a robe home unless the Robe Ministry asks.</li><li>Report a broken zipper or stain to the Robe Ministry.</li></ul></div>
+ <div class="card"><h3 style="font-size:22px">Folder procedure</h3><ul><li>Your folder number stays the same all year.</li><li>Music goes in service order, front to back.</li><li>Pencil only. Return borrowed music each month.</li></ul></div>
+ <div class="card"><h3 style="font-size:22px">Rehearsal etiquette</h3><ul><li>Seated and warmed up by start time.</li><li>Phones silent; use the app only for music.</li><li>Mark the director's notes as they're given.</li><li>Can't make it? RSVP in the app by Wednesday.</li></ul></div>
+ <div class="card"><h3 style="font-size:22px">Section leaders</h3>${MEMBERS.filter(m=>m.lead).map(m=>`<div class="mem"><span><b>${esc(m.name)}</b> <span class="mut sm">${SECS[m.sec]}</span></span><a href="tel:${m.phone}">${m.phone}</a></div>`).join('')}</div>
+ </div>`;
+}
+
+/* ---------- forms in modals ---------- */
+function newsForm(){modal(`<div class="mh"><h2>New announcement</h2><button data-act="close" aria-label="Close">×</button></div><form class="f" data-form="news"><label>Headline<input type="text" name="t" required maxlength="90"></label><label>Details<textarea name="b" required></textarea></label><label class="cb"><input type="checkbox" name="pin"> Pin to the top of Home</label><label class="cb"><input type="checkbox" name="urg"> Urgent: send a push alert to every member</label><button class="btn">Post</button></form><p class="note">Keep push alerts for cancellations and changes so members don't mute the app.</p>`)}
+function songForm(){modal(`<div class="mh"><h2>Add a song</h2><button data-act="close" aria-label="Close">×</button></div><form class="f" data-form="song"><label>Title<input type="text" name="t" required></label><label>Composer / arranger<input type="text" name="by"></label><div class="two"><label>Season<select class="f" name="season">${SEASONS.slice(1).map(s=>`<option>${s}</option>`).join('')}</select></label><label>Voicing<input type="text" name="voicing" value="SATB"></label></div><div class="two"><label>Language<input type="text" name="lang" value="English"></label><label>Tempo (bpm)<input type="text" name="tempo" value="80" inputmode="numeric"></label></div><label>CCLI / OneLicense number (admin only)<input type="text" name="lic"></label><label>Director's note<textarea name="dn"></textarea></label><label>Sheet music PDF<input type="file" name="pdf" accept="application/pdf"></label><label>YouTube link (optional)<input type="text" name="yt" placeholder="https://youtu.be/…" inputmode="url"></label><label>Practice tracks (MP3 per part)<input type="file" accept="audio/mpeg" multiple disabled></label><p class="note" style="margin:0">Track upload connects to the server in the real app. A PDF chosen here opens for this visit only.</p><button class="btn">Add to library</button></form>`)}
+function eventForm(){modal(`<div class="mh"><h2>Add an event</h2><button data-act="close" aria-label="Close">×</button></div><form class="f" data-form="event"><label>Name<input type="text" name="t" required></label><div class="two"><label>Date<input type="date" name="date" required value="${TODAY}"></label><label>Type<select class="f" name="k"><option value="rehearsal">Rehearsal</option><option value="service">Sunday service</option><option value="special">Special service</option></select></label></div><div class="two"><label>Start<input type="time" name="time" required value="19:00"></label><label>Call time (optional)<input type="time" name="call"></label></div><label>Location<input type="text" name="p" value="Choir room"></label><label>Dress<input type="text" name="dress" value="${esc(DRESS.reh)}"></label><button class="btn">Add to schedule</button></form>`)}
+
+/* ---------- plumbing ---------- */
+function modal(h){$('#mbox').innerHTML=h;$('#modal').hidden=false;const f=$('#mbox').querySelector('button,input');f&&f.focus()}
+function closeModal(){$('#modal').hidden=true}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+const R=['home','music','schedule','choir'];
+const route=()=>{const h=location.hash.slice(1);return R.includes(h)?h:'home'};
+function render(){
+ const r=route();$('#main').innerHTML={home,music,schedule,choir}[r]();
+ document.querySelectorAll('nav.tab a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+r?'page':'false'));
+ if(r==='music'&&V.song&&V.tab==='score')setupInk();else if(inkRO){inkRO.disconnect();inkRO=null}
+ const cb=$('#chatbox');if(cb)cb.scrollTop=cb.scrollHeight;
+ if(P.song)plUI();
+}
+const ACT={
+ song:v=>{closeModal();V.song=v;V.tab='score';V.tool='none';if(route()!=='music')location.hash='music';else render();scrollTo(0,0)},
+ back:()=>{V.song=null;render()},
+ stab:v=>{V.tab=v;render()},
+ season:v=>{V.season=v;render()},
+ tool:v=>{V.tool=v;document.querySelectorAll('.tools [data-act=tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));const c=$('#ink');c&&c.classList.toggle('on',v!=='none')},
+ undo:()=>{strokes().pop();save();paint()},
+ clear:()=>{S.ann[annKey()]=[];save();paint()},
+ load:v=>{loadSong(v);if(!P.playing)play()},
+ pp:()=>P.playing?pause():play(),
+ rw:()=>seek(P.pos-10*1),
+ loop:(v,b)=>{P.loop=!P.loop;b.setAttribute('aria-pressed',P.loop)},
+ part:v=>{P.part=v;partChips();if(P.playing){P.pos=curPos();stopNodes();P.playing=false;play()}},
+ plclose:()=>{pause();P.song=null;$('#player').hidden=true;document.body.classList.remove('hasp');document.querySelectorAll('.bar.now').forEach(r=>r.classList.remove('now'))},
+ rsvp:v=>{const[e,a]=v.split('|');S.rsvp[e]=S.rsvp[e]===a?null:a;save();toast(S.rsvp[e]==='in'?'Marked present. See you there.':S.rsvp[e]==='out'?'Marked absent. Your section leader will see it.':'RSVP cleared');if(!$('#modal').hidden)eventModal(e);render()},
+ dl:v=>{const e=ev(v),n=evSongs(e).length,b=$('#dlb i');let p=0;const it=setInterval(()=>{p+=7;if(b)b.style.width=Math.min(p,100)+'%';if(p>=100){clearInterval(it);S.offline=v;save();toast(`Saved ${n} scores and ${n*5} tracks for Sunday`);render()}},90)},
+ newnews:newsForm,newsong:songForm,newevent:eventForm,
+ pin:v=>{const n=S.news.find(x=>x.id===v);n.pin=!n.pin;save();render()},
+ delnews:v=>{S.news=S.news.filter(x=>x.id!==v);save();render()},
+ event:v=>eventModal(v),
+ close:closeModal,
+ day:v=>{V.day=v;V.month=v.slice(0,7);render()},
+ mon:v=>{const[y,m]=V.month.split('-').map(Number),d=new Date(y,m-1+Number(v),1);V.month=ymd(d).slice(0,7);render()},
+ ics:()=>{const t=ics();modal(`<div class="mh"><h2>Sync to your phone calendar</h2><button data-act="close" aria-label="Close">×</button></div><p>The live app serves this as a calendar feed, so iPhone and Google Calendar stay up to date on their own. Members subscribe once from a link.</p><pre class="ics">${esc(t)}</pre><button class="btn" data-act="copyics">Copy calendar file</button>`)},
+ copyics:()=>{navigator.clipboard.writeText(ics()).then(()=>toast('Copied'),()=>toast('Copy was blocked by the browser'))},
+ ctab:v=>{V.ctab=v;render()},
+ chat:v=>{V.chat=v;render()},
+ vid:v=>{V.vid=v;render()},
+ delyt:v=>{S.yt[V.song]=vids(V.song).filter(x=>x.k!==v);save();render()},
+ fz:v=>{V.fz=Math.min(34,Math.max(16,(V.fz||20)+Number(v)));const l=$('.lyr');l&&l.style.setProperty('--fz',V.fz+'px')},
+ editwords:v=>{const s=song(v),tx=textOf(s);modal(`<div class="mh"><h2>Words: ${esc(s.t)}</h2><button data-act="close" aria-label="Close">×</button></div><form class="f" data-form="words"><label>One line per sung line. For other languages add | how to say it | meaning<textarea name="t" style="min-height:240px">${esc(tx?tx.map(l=>l.filter(Boolean).join(' | ')).join('\n'):'')}</textarea></label><button class="btn">Save words</button></form>`)},
+ pray:v=>{S.prayed[v]=!S.prayed[v];save();render()}
+};
+const FORM={
+ news:f=>{const n={id:'n'+Date.now(),t:f.get('t'),b:f.get('b'),by:S.role==='director'?'Min. Jerome Carter':'Section leader',d:TODAY,pin:!!f.get('pin'),urg:!!f.get('urg')};S.news.unshift(n);save();closeModal();render();toast(n.urg?`Posted. Push alert sent to ${MEMBERS.length} members (simulated).`:'Posted')},
+ song:async f=>{const id='x'+Date.now(),file=f.get('pdf');S.songsX.push({id,t:f.get('t'),by:f.get('by')||'',season:f.get('season'),voicing:f.get('voicing'),lang:f.get('lang'),lic:f.get('lic'),tempo:Math.min(160,Math.max(40,parseInt(f.get('tempo'))||80)),dn:f.get('dn'),text:null,len:''});const yv=ytId(f.get('yt'));if(yv)S.yt[id]=[{k:'v'+Date.now(),v:yv,l:'Reference recording'}];save();
+  if(file&&file.size)PDF[id]=await file.arrayBuffer();closeModal();V.song=id;V.tab='score';render();toast('Song added')},
+ event:f=>{S.eventsX.push({id:'x'+Date.now(),t:f.get('t'),date:f.get('date'),time:f.get('time'),call:f.get('call')||null,k:f.get('k'),p:f.get('p'),dress:f.get('dress'),songs:[]});save();closeModal();V.day=f.get('date');V.month=V.day.slice(0,7);render();toast('Added to the schedule')},
+ prayer:f=>{S.prayers.unshift({id:'p'+Date.now(),by:'Marcus Bell',k:f.get('k'),t:f.get('t'),d:TODAY,n:0,priv:!!f.get('priv'),mine:1});save();render();toast('Shared with the choir')},
+ yt:f=>{const v=ytId(f.get('u'));if(!v){toast('That doesn\'t look like a YouTube link');return}const k='v'+Date.now();(S.yt[V.song]=S.yt[V.song]||[]).push({k,v,l:f.get('l')});V.vid=k;save();render();toast('Video added')},
+ words:f=>{const t=f.get('t');S.words[V.song]=t.trim()?wordsLines(t):null;if(!S.words[V.song])delete S.words[V.song];save();closeModal();render();toast('Words saved')},
+ chat:f=>{const t=f.get('t').trim();if(!t)return;(S.chats[V.chat]=S.chats[V.chat]||[]).push(['You',t]);save();render();const i=$('form[data-form=chat] input');i&&i.focus()}
+};
+document.addEventListener('click',e=>{if(e.target.id==='modal'){closeModal();return}const a=e.target.closest('[data-act]');if(!a)return;const f=ACT[a.dataset.act];if(f){e.preventDefault();f(a.dataset.v,a,e)}});
+document.addEventListener('submit',e=>{const f=FORM[e.target.dataset.form];if(f){e.preventDefault();f(new FormData(e.target),e.target)}});
+document.addEventListener('input',e=>{
+ if(e.target.id==='mq'){V.q=e.target.value;$('#slist').innerHTML=musicList()}
+ if(e.target.id==='dq'){V.dq=e.target.value;$('#dlist').innerHTML=dirList()}
+});
+document.addEventListener('change',async e=>{
+ const c=e.target.dataset.check;if(c!==undefined){S.checks[c]=e.target.checked;save();render();return}
+ if(e.target.id==='pdfin'&&e.target.files[0]){PDF[V.song]=await e.target.files[0].arrayBuffer();render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
+const role=$('#role');role.value=S.role;role.onchange=()=>{S.role=role.value;save();render();toast('Viewing as '+role.options[role.selectedIndex].text)};
+const rr=$('#pl-r');rr.oninput=()=>seek(rr.value/1000*P.total);
+$('#pl-rate').onchange=e=>{const w=P.playing;if(w){P.pos=curPos();stopNodes();P.playing=false}P.rate=+e.target.value;if(w)play();else plUI()};
+window.addEventListener('hashchange',()=>{closeModal();render();scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>
